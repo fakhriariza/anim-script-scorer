@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
 """
-Skor naskah animasi pendek Indonesia (6 genre) — lapisan otomatis.
+Short-form Indonesian animation script scorer (6 genres) — automated layer.
 
-Input: file teks naskah. Satu baris = satu kalimat VO/dialog.
-  - Boleh pakai timestamp di depan: "12: teks" atau "0:12 teks" (detik).
-  - Tanpa timestamp -> waktu diestimasi dari jumlah kata (default 2.0 kata/detik).
-  - Baris diawali "#" diabaikan. "[SFX ...]" / "[CUT ...]" / "[MUSIK ...]" dihitung 1.5 detik.
-  - "[VISUAL ...]" = overlay (0 detik). Tulis teks hook di layar sebagai baris pertama, mis.
+Input: plain-text script file, one sentence/beat per line.
+  - Optional leading timestamp: "12: text" or "0:12 text" (seconds).
+  - Without timestamps, timing is estimated from word count (default 2.0 words/sec).
+  - Lines starting with "#" are ignored. "[SFX ...]" / "[CUT ...]" / "[MUSIK ...]" add 1.5s.
+  - "[VISUAL ...]" = screen overlay (0s). Put your 0:00 hook text overlay on line 1, e.g.:
       0: [VISUAL teks hook: "BON 139RIBU ATAS NAMA GUE"]
-    Tanpa baris ini skor kena -3 (hook visual frame 0:00 belum ada). Pakai --no-visual buat
-    transkrip channel lain yang visualnya nggak dicek.
-Opsi:
-  --genre         komedi-horor | horor | komedi-pov | fantasi | drama | sketsa (default: komedi-horor)
-  --part N        nomor part (1 = cerita baru / berdiri sendiri)
-  --caption "..." caption TikTok yang akan dipakai
-  --wps 2.0       kecepatan bicara (kata per detik)
-  --no-visual     lewati cek teks hook visual frame 0:00
-  --json          output format JSON
+    Missing a 0:00 visual hook deducts -3 pts. Pass --no-visual when scoring raw ASR transcripts.
 
-Output: skor komponen otomatis (maks 45 dari 100) + daftar flag.
-Sisa 55 poin dinilai lewat rubrik manual sesuai genre.
+Options:
+  --genre         auto | komedi-horor | horor | komedi-pov | fantasi | drama | sketsa (default: auto)
+  --part N        part number (1 = standalone/opening part; 2+ = continuation)
+  --caption "..." TikTok/Reels caption to audit
+  --wps 2.0       speaking pace (words per second)
+  --no-visual     skip frame 0:00 visual hook check
+  --json          JSON output
+
+Output: automated structural score (max 45/100) + per-genre fit ranking (in auto mode) + flags.
+Remaining 55 points are evaluated via the genre-tailored manual rubric (M1–M4).
 """
 import argparse
 import json
@@ -74,105 +74,113 @@ SKETSA_HOOK = re.compile(
     r"(absen|kena marah|masuk surga|parkir|sopir|emang|kenapa|kalo|kalau|saat|versi|prank|ketika|ngejokes)",
     re.I,
 )
+HORROR_CUE = re.compile(
+    r"(setan|hantu|kunti|pocong|tuyul|pantangan|kuburan|makam|angker|kesurupan|merinding|malam jumat|kliwon|seram|mistis)",
+    re.I,
+)
+COMEDY_CUE = re.compile(
+    r"(tahu isi|gorengan|es teh|seblak|warkop|meledak|haha|wkwk|bercanda|kocak|lucu|prank|pelakunya|maling|bayar|cuci piring)",
+    re.I,
+)
 
 GENRES = {
     "komedi-horor": {
-        "label": "Komedi Horor (Kacaurus, Tahilalats rumah angker, Disitu Ada Setan)",
+        "label": "Horror-Comedy (Kacaurus, Tahilalats haunted house, Disitu Ada Setan)",
         "sweet": (55, 150),
         "ok": (45, 240),
         "mystery": True,
         "hook_rx": ODD,
         "open_rx": re.compile(r"^\s*((gue|gua|aku)\s+lagi\b|di (kampung|warkop|rumah|gang|sekolah|kosan))", re.I),
-        "hook_hint": "Detik 0–5 belum ada kejanggalan/aturan/konflik.",
+        "hook_hint": "No anomaly, rule, or conflict found in seconds 0–5.",
         "dur_label": "55–150s",
         "rubrik": """
-LAPISAN MANUAL [komedi-horor] (55 poin) — dinilai dengan membaca naskah:
-  M1 Hook terasa (0–8): dibaca tanpa konteks, bikin orang berhenti scroll nggak?
-  M2 Misteri (0–20): part 1 -> penonton beneran nebak 50/50 (hantu atau manusia/prank). Part 2+ -> ada pertanyaan BARU yang jelas.
-  M3 Punchline tengah (0–15): minimal 1 momen ketawa di 30–60% durasi; lucu dari karakter/situasi, bukan hantunya yang dibuat lucu.
-  M4 Ending (0–12): dibelokkan di 5–8 detik terakhir dan bisa diceritain ulang dalam 1 kalimat.
-     Part 1 / tengah: MEMBELOKKAN tapi NINGGALIN pertanyaan A/B (setan atau manusia?). Kalau udah pasti setan, maks 6.
-     Part tamat: boleh reveal tuntas, nilai dari seberapa merinding/lucu.""",
+MANUAL LAYER [komedi-horor] (55 pts) — score by reading the script:
+  M1 Hook feel (0–8): Read out of context, does it stop a viewer from scrolling?
+  M2 Mystery (0–20): Part 1 -> viewer genuinely debates ghost vs human/prank (50/50). Part 2+ -> clear NEW question.
+  M3 Mid-video punchline (0–15): At least 1 genuine laugh at 30–60% runtime; humor comes from characters/situations, NOT goofy ghosts.
+  M4 Ending twist (0–12): Subverted in the last 5–8s and retellable in 1 sentence.
+     Part 1 / mid-series: TWIST + leave an A/B debate open (ghost or human?). Max 6 if certainty is given away.
+     Finale: full reveal allowed; score on chill + comedic payoff.""",
     },
     "horor": {
-        "label": "Horor Cerita (Kelir Malam, Rawi, Dhot Design seri misteri)",
+        "label": "Narrative Horror (Kelir Malam, Rawi, Dhot Design mystery series)",
         "sweet": (55, 150),
         "ok": (45, 240),
         "mystery": True,
         "hook_rx": ODD,
         "open_rx": re.compile(r"^\s*(di (kampung|desa|kosan|asrama|rumah|sekolah|warkop|gang)|pantangan|jangan pernah)", re.I),
-        "hook_hint": "Detik 0–5 belum ada aturan/pantangan/kejadian ganjil di lokasi spesifik.",
+        "hook_hint": "No village rule, taboo, or eerie hook at a specific location in seconds 0–5.",
         "dur_label": "55–150s",
         "rubrik": """
-LAPISAN MANUAL [horor] (55 poin) — dinilai dengan membaca naskah:
-  M1 Hook aturan/lokasi (0–8): ada larangan spesifik / pesan orang tua / tempat angker langsung di 0–5 detik?
-  M2 Eskalasi horor & misteri (0–20): suasana makin menekan, penonton penasaran siapa/kenapa aturan dilanggar.
-  M3 Detail suasana nyata (0–15): pacing lega (±1,6 kata/dtk), bunyi/objek keseharian kerasa nyata (bukan jumpscare murahan).
-  M4 Ending ganjil (0–12): ditutup 1 detail/kalimat ganjil di 5–8 detik terakhir yang bikin merinding & kebayang terus.""",
+MANUAL LAYER [horor] (55 pts) — score by reading the script:
+  M1 Rule/location hook (0–8): Specific taboo, elder's warning, or haunted place stated right in seconds 0–5?
+  M2 Horror escalation & mystery (0–20): Dread steadily builds; viewer needs to know who broke the rule or why.
+  M3 Grounded sensory details (0–15): Measured narration (~1.6 wps), realistic everyday sounds/objects (not cheap jumpscares).
+  M4 Eerie closing detail (0–12): Ends on 1 unsettling detail/line in the final 5–8s that lingers.""",
     },
     "komedi-pov": {
-        "label": "Komedi POV Sehari-hari (Kacaurus, Vernalta)",
+        "label": "Everyday POV Comedy (Kacaurus, Vernalta)",
         "sweet": (50, 150),
         "ok": (35, 200),
         "mystery": False,
         "hook_rx": re.compile(f"{ODD.pattern}|{POV_HOOK.pattern}", re.I),
         "open_rx": re.compile(r"^\s*((gue|gua|aku)\s+(lagi|ditawarin|disuruh|baru)\b|bayangin|pernah nggak)", re.I),
-        "hook_hint": "Detik 0–5 belum ada situasi biasa + dilema/kejadian aneh atau angka konkret.",
+        "hook_hint": "No relatable setup + absurd dilemma or concrete number in seconds 0–5.",
         "dur_label": "50–150s",
         "rubrik": """
-LAPISAN MANUAL [komedi-pov] (55 poin) — dinilai dengan membaca naskah:
-  M1 Hook POV relatable (0–8): langsung kerasa 'gue banget' + ada kejadian/dilema absurd di detik 0–5?
-  M2 Eskalasi masalah (0–20): masalah makin runyam dengan logika kocak atau detail angka/transaksi konkret.
-  M3 Punchline tengah (0–15): minimal 1–2 komedi situasional/reaksi karakter di tengah durasi.
-  M4 Klimaks/balik realita (0–12): penutup pecah atau nyelekit di akhir yang gampang diceritain ulang (shareable).""",
+MANUAL LAYER [komedi-pov] (55 pts) — score by reading the script:
+  M1 Relatable POV hook (0–8): Instant 'that is so me' vibe + absurd dilemma in seconds 0–5?
+  M2 Escalating absurdity (0–20): Situation snowballs with funny logic or specific prices/numbers.
+  M3 Mid-video punchlines (0–15): At least 1–2 situational jokes or character reactions mid-runtime.
+  M4 Climax / reality snap (0–12): Strong final punchline or relatable twist people want to retell/share.""",
     },
     "fantasi": {
-        "label": "Fantasi Aturan Dunia (Bloxyku)",
+        "label": "World-Rule Fantasy (Bloxyku)",
         "sweet": (55, 150),
         "ok": (45, 240),
         "mystery": False,
         "hook_rx": re.compile(f"{ODD.pattern}|{FANTASI_HOOK.pattern}", re.I),
         "open_rx": re.compile(r"^\s*(di dunia( ini)?|setiap orang|di sini setiap)", re.I),
-        "hook_hint": "Detik 0–5 belum langsung jelasin aturan dunia unik + dampaknya ke tokoh.",
+        "hook_hint": "World rule and its immediate consequence for the protagonist are missing in seconds 0–5.",
         "dur_label": "55–150s",
         "rubrik": """
-LAPISAN MANUAL [fantasi] (55 poin) — dinilai dengan membaca naskah:
-  M1 Hook aturan dunia (0–8): konsep 'di dunia ini...' langsung kebayang dalam 1–2 kalimat awal?
-  M2 Taruhan emosional (0–20): aturan dunia itu langsung bikin tokoh terancam, terhina, atau diuji (romansa/nasib).
-  M3 Komplikasi & rahasia (0–15): ada benturan kepentingan atau rahasia status karakter di tengah cerita.
-  M4 Cliffhanger / ganti POV (0–12): ending ngegantung kuat atau membuka pintu POV karakter lain di part berikutnya.""",
+MANUAL LAYER [fantasi] (55 pts) — score by reading the script:
+  M1 World-rule hook (0–8): Is the 'In this world...' concept crystal clear within 1–2 opening lines?
+  M2 Emotional/romance stakes (0–20): Does the world rule immediately threaten, humiliate, or test the lead?
+  M3 Mid-story complication (0–15): Hidden status, betrayal, or clash of interests mid-script.
+  M4 Cliffhanger / POV shift (0–12): Sharp ending hook or opening for an alternate character POV part.""",
     },
     "drama": {
-        "label": "Drama Keluarga & Relasi (Random Animasi, Tekotok)",
+        "label": "Family & Relationship Drama (Random Animasi, Tekotok)",
         "sweet": (90, 420),
         "ok": (60, 480),
         "mystery": False,
         "hook_rx": re.compile(f"{ODD.pattern}|{DRAMA_HOOK.pattern}", re.I),
         "open_rx": re.compile(r"^\s*((gue|gua|aku)\s+(nggak nyangka|capek|diusir|baru tau)|kenapa selalu)", re.I),
-        "hook_hint": "Detik 0–5 belum langsung lempar konflik relasi/ketidakadilan atau situasi memanas.",
+        "hook_hint": "No heated relationship conflict or unfairness hook in seconds 0–5.",
         "dur_label": "90–420s",
         "rubrik": """
-LAPISAN MANUAL [drama] (55 poin) — dinilai dengan membaca naskah:
-  M1 Hook konflik memanas (0–8): langsung kelihatan siapa yang tersakiti/dikhianati atau konflik ketidakadilannya?
-  M2 Simpati & taruhan relasi (0–20): penonton langsung memihak tokoh utama dan ikut gemas sama antagonis.
-  M3 Titik balik tengah (0–15): ada konfrontasi, kebohongan terbongkar, atau ledakan emosi di bagian tengah.
-  M4 Karma / cliffhanger serial (0–12): ada balasan yang memuaskan atau cliffhanger tajam buat part lanjutan.""",
+MANUAL LAYER [drama] (55 pts) — score by reading the script:
+  M1 Heated conflict hook (0–8): Immediately clear who is wronged, betrayed, or treated unfairly?
+  M2 Empathy & stakes (0–20): Viewer instantly roots for the lead and despises the antagonist.
+  M3 Mid-story confrontation (0–15): Secrets exposed, receipts dropped, or emotional turning point.
+  M4 Karma / serialized cliffhanger (0–12): Satisfying payback or sharp hook for the next episode.""",
     },
     "sketsa": {
-        "label": "Sketsa Cepat & Bahasa Daerah (Mantoon, Anw Cartoon, Tahilalats pendek)",
+        "label": "Fast Sketch & Regional Comedy (Mantoon, Anw Cartoon, short Tahilalats)",
         "sweet": (15, 45),
         "ok": (10, 65),
         "mystery": False,
         "hook_rx": re.compile(f"{ODD.pattern}|{POV_HOOK.pattern}|{SKETSA_HOOK.pattern}", re.I),
         "open_rx": re.compile(r"^\s*(saat|ketika|pas|absen|kenapa|emang|kalo|kalau|versi)", re.I),
-        "hook_hint": "Detik 0–5 kurang cepat masuk ke premis/situasi lucu tanpa basa-basi.",
+        "hook_hint": "Slow to reach the comedic premise/punch in seconds 0–5.",
         "dur_label": "15–45s",
         "rubrik": """
-LAPISAN MANUAL [sketsa] (55 poin) — dinilai dengan membaca naskah:
-  M1 Hook instan 0–2 dtk (0–8): premisnya langsung ketangkep di layar & dialog pertama tanpa penjelasan panjang?
-  M2 Padat tanpa jeda mati (0–20): tiap kalimat langsung dorong ke komedi, nol kalimat pengisi/basa-basi.
-  M3 Dialog hidup / lokalitas (0–15): celetukan natural (boleh bahasa daerah/logat khas) yang bikin komunitinya relate.
-  M4 Punchline & tag-ability (0–12): punchline akhir meledak bikin orang langsung pengen tag teman di komen.""",
+MANUAL LAYER [sketsa] (55 pts) — score by reading the script:
+  M1 Instant 0–2s hook (0–8): Visual/dialogue premise lands immediately with zero exposition?
+  M2 Zero dead air (0–20): Every line pushes toward the gag; zero filler sentences.
+  M3 Punchy dialogue / local flavor (0–15): Snappy banter or regional dialect that bonds a niche community.
+  M4 Tag-a-friend finale (0–12): Final punchline makes viewers tag friends or drop comments immediately.""",
     },
 }
 
@@ -208,6 +216,32 @@ def window(lines, a, b):
     return " ".join(l["text"] for l in lines if a <= l["t"] < b and not l.get("visual"))
 
 
+def genre_affinity(full_text, dur, genre):
+    """Heuristic tie-breaker across genres when auto-ranking."""
+    h_hits = len(HORROR_CUE.findall(full_text))
+    c_hits = len(COMEDY_CUE.findall(full_text))
+    pov_hits = len(POV_HOOK.findall(full_text))
+    fan_hits = len(FANTASI_HOOK.findall(full_text))
+    drm_hits = len(DRAMA_HOOK.findall(full_text))
+    skt_hits = len(SKETSA_HOOK.findall(full_text))
+    s_min, s_max = GENRES[genre]["sweet"]
+    in_sweet = 1 if s_min <= dur <= s_max else 0
+
+    if genre == "komedi-horor":
+        sig = min(h_hits, c_hits) * 3 + (h_hits if c_hits else 0)
+    elif genre == "horor":
+        sig = h_hits * 2 - c_hits
+    elif genre == "komedi-pov":
+        sig = pov_hits + c_hits - h_hits
+    elif genre == "fantasi":
+        sig = fan_hits * 3
+    elif genre == "drama":
+        sig = drm_hits * 3
+    else:
+        sig = skt_hits * 2 + (3 if dur <= 45 else 0)
+    return sig, in_sweet
+
+
 def score(lines, dur, part, caption, genre="komedi-horor", cek_visual=True):
     cfg = GENRES[genre]
     flags, pts = [], {}
@@ -217,7 +251,7 @@ def score(lines, dur, part, caption, genre="komedi-horor", cek_visual=True):
     h3 = window(lines, 0, 5.5)
     h8 = window(lines, 0, 8.5)
 
-    # A. Hook 0–5 detik (otomatis 0–12)
+    # A. Hook 0–5s (auto 0–12)
     a = 0
     if cfg["hook_rx"].search(h3):
         a += 6
@@ -227,29 +261,29 @@ def score(lines, dur, part, caption, genre="komedi-horor", cek_visual=True):
         a += 3
     if BAD_OPEN.search(first):
         a -= 6
-        flags.append(f'Kalimat pertama dibuka pola lemah: "{first[:50]}"')
+        flags.append(f'Weak opening line detected: "{first[:50]}"')
     if cfg["open_rx"].search(first):
         a += 3
     pts["hook_auto"] = max(0, min(12, a))
 
-    # B. Detail konkret sebelum detik 8 (0–8)
+    # B. Concrete detail before 8s (0–8)
     b = 0
     if NUM.search(h8):
         b += 5
     else:
-        flags.append("Belum ada angka/jam/nominal sebelum detik 8.")
+        flags.append("No concrete number, time, or price before second 8.")
     if LOCAL.search(h8):
         b += 3
     pts["konkret"] = b
 
-    # C. Relate lokal di seluruh naskah (0–10)
+    # C. Indonesian relatable anchors across script (0–10)
     full = " ".join(l["text"] for l in lines)
     loc = set(m.group(0).lower().strip() for m in LOCAL.finditer(full))
     pts["lokal_auto"] = min(10, len(loc) * 2)
     if len(loc) < 3 and genre != "fantasi":
-        flags.append("Detail lokal tipis (<3 penanda: warkop/RT/rumah/gaji/makanan/keluarga, dll).")
+        flags.append("Low local anchor density (<3 cultural/daily markers: warkop, RT, family, food, money, etc.).")
 
-    # D. Struktur & durasi sesuai genre (0–8)
+    # D. Structure & pacing for genre (0–8)
     d = 0
     s_min, s_max = cfg["sweet"]
     o_min, o_max = cfg["ok"]
@@ -257,80 +291,126 @@ def score(lines, dur, part, caption, genre="komedi-horor", cek_visual=True):
         d += 5
     elif o_min <= dur < s_min or s_max < dur <= o_max:
         d += 3
-        flags.append(f"Durasi ~{dur:.0f}s, di luar sweet spot {genre} ({cfg['dur_label']}).")
+        flags.append(f"Estimated duration ~{dur:.0f}s is outside {genre} sweet spot ({cfg['dur_label']}).")
     else:
-        flags.append(f"Durasi ~{dur:.0f}s terlalu {'pendek' if dur < o_min else 'panjang'} buat genre {genre} ({cfg['dur_label']}).")
+        flags.append(
+            f"Estimated duration ~{dur:.0f}s is too {'short' if dur < o_min else 'long'} for {genre} ({cfg['dur_label']})."
+        )
 
     gaps = [(lines[i]["t"], lines[i + 1]["t"]) for i in range(len(lines) - 1) if lines[i + 1]["t"] - lines[i]["t"] > 5]
     if not gaps:
         d += 3
     else:
-        flags.append(f"Ada {len(gaps)} celah >5 detik tanpa kalimat baru (mis. detik {gaps[0][0]:.0f}–{gaps[0][1]:.0f}).")
+        flags.append(f"Found {len(gaps)} gap(s) >5s without a new beat (e.g., {gaps[0][0]:.0f}s–{gaps[0][1]:.0f}s).")
     pts["struktur"] = d
 
-    # E. Penalti
+    # E. Penalties
     pen = 0
     tail = " ".join(l["text"] for l in lines[-2:])
     if CTA.search(tail):
         pen -= 2
         flags.append(
-            "Ending ditutup CTA/polling. Twist/punchline harus datang DULU; end card hitam max 1,0–1,2 detik "
-            "(uji A/B: end card hitam 3,2 dtk bikin full watch patah ke 12,8% di 1:07) atau tempel di atas adegan akhir saat audio masih jalan."
+            "Ending closes with CTA/poll. Twist/punchline must hit FIRST; keep black end cards <=1.0–1.2s "
+            "(A/B test: a 3.2s black end card caused drop at 1:07 & cut full-watch to 12.8%) or overlay CTA over the final scene while audio plays."
         )
     if cek_visual:
         hv = [v for v in visuals if v["t"] <= 0.5 and re.search(r"(teks|text|hook|judul)", v["text"], re.I)]
         if not hv:
             pen -= 3
             flags.append(
-                "Belum ada teks hook di layar dari frame 0:00. Uji A/B: tanpa teks hook, drop 50% di detik 1; "
-                "pakai teks hook, AWT naik ~2x & retensi detik 3 jadi 70–75%. Jangan animasi dari scale(0)."
+                "Missing frame 0:00 on-screen hook text (`[VISUAL teks hook: ...]`). A/B test: skipping it caused 50% drop at 0:01; "
+                "adding it doubled AWT and held ~70–75% at 0:03. Do not animate from scale(0)."
             )
     if cfg["mystery"]:
         early = window(lines, 0, dur * 0.25)
         if part == 1 and SPOIL.search(early):
             pen -= 6
-            flags.append('Spoiler di 25% awal ("bukan orang"/"ternyata setan"). Misteri mati sebelum mulai.')
+            flags.append("Early spoiler in first 25% kills the ghost-vs-human mystery before it builds.")
     if part >= 2:
         if not re.search(r"(ternyata|udah ketauan|sekarang|udah \d|sejak|part|setelah)", h8, re.I):
             pen -= 4
-            flags.append("Part lanjutan tapi 8 detik pertama nggak ada recap+pertanyaan baru (pola 'ternyata X. Sekarang Y').")
+            flags.append("Continuation part lacks a fast recap + new hook in the first 8s ('Turns out X. Now Y').")
     if caption:
         if cfg["mystery"] and CAPTION_SPOIL.search(caption):
             pen -= 3
-            flags.append("Caption ngebocorin jawaban misteri.")
+            flags.append("Caption spoils the mystery answer.")
         if re.match(r"^\s*(part|bagian|episode|eps)", caption, re.I):
             pen -= 2
-            flags.append("Caption dibuka 'Part/Episode'. Buka pakai pertanyaan/hook.")
+            flags.append("Caption opens with 'Part/Episode'. Open with a question or hook instead.")
         if "?" not in caption and genre not in ("sketsa", "drama"):
-            flags.append("Caption nggak ada pertanyaan.")
+            flags.append("Caption has no question to spark comments.")
     pts["penalti"] = pen
 
-    auto = sum(pts.values())
-    return pts, max(0, auto), flags
+    auto = max(0, sum(pts.values()))
+    return pts, auto, flags
+
+
+def score_all_genres(lines, dur, part, caption, cek_visual=True):
+    clean_lines = [l for l in lines if not l.get("visual")]
+    full_text = " ".join(l["text"] for l in clean_lines)
+    ranked = []
+    for g in GENRES:
+        pts, auto, flags = score(lines, dur, part, caption, g, cek_visual)
+        sig, in_sweet = genre_affinity(full_text, dur, g)
+        ranked.append((auto, sig, in_sweet, g, pts, flags))
+    ranked.sort(key=lambda x: (-x[0], -x[1], -x[2], list(GENRES.keys()).index(x[3])))
+    return ranked
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Skor naskah animasi pendek Indonesia (multi-genre)")
+    ap = argparse.ArgumentParser(description="Score Indonesian short-form animation scripts across 6 genres")
     ap.add_argument("file")
-    ap.add_argument("--genre", choices=list(GENRES.keys()), default="komedi-horor")
+    ap.add_argument("--genre", choices=["auto"] + list(GENRES.keys()), default="auto")
     ap.add_argument("--part", type=int, default=1)
     ap.add_argument("--caption", default="")
     ap.add_argument("--wps", type=float, default=2.0)
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--no-visual", action="store_true", help="jangan cek teks hook visual (buat transkrip channel lain)")
+    ap.add_argument("--no-visual", action="store_true", help="skip frame 0:00 visual hook check (for raw ASR transcripts)")
     a = ap.parse_args()
+
     lines, dur = parse(open(a.file, encoding="utf-8").read().splitlines(), a.wps)
-    pts, auto, flags = score(lines, dur, a.part, a.caption, a.genre, not a.no_visual)
-    res = {"genre": a.genre, "durasi_estimasi": dur, "komponen": pts, "skor_otomatis_maks45": auto, "flags": flags}
+    cek_visual = not a.no_visual
+
+    if a.genre == "auto":
+        ranked = score_all_genres(lines, dur, a.part, a.caption, cek_visual)
+        best_auto, _, _, best_g, pts, flags = ranked[0]
+        per_genre = {g: auto for auto, _, _, g, _, _ in ranked}
+        auto = best_auto
+        selected = best_g
+    else:
+        pts, auto, flags = score(lines, dur, a.part, a.caption, a.genre, cek_visual)
+        ranked = None
+        per_genre = None
+        selected = a.genre
+
     if a.json:
+        res = {
+            "genre_mode": a.genre,
+            "selected_genre": selected,
+            "durasi_estimasi": dur,
+            "komponen": pts,
+            "skor_otomatis_maks45": auto,
+            "flags": flags,
+        }
+        if per_genre is not None:
+            res["per_genre"] = per_genre
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return
-    print(f"Genre: {a.genre} ({GENRES[a.genre]['label']}) | Durasi ~{dur:.0f}s | Skor otomatis: {auto}/45")
+
+    if ranked is not None:
+        print(f"Estimated duration ~{dur:.0f}s | Per-genre fit (Auto /45):")
+        for idx, (g_auto, _, _, g, _, _) in enumerate(ranked):
+            mark = "★" if idx == 0 else " "
+            tag = "  (best fit)" if idx == 0 else ""
+            print(f"  {mark} {g:13s} {g_auto:2d}/45{tag}")
+        print()
+
+    print(f"Selected: {selected} ({GENRES[selected]['label']}) | Auto score: {auto}/45")
     for k, v in pts.items():
         print(f"  {k:12s} {v}")
-    print("Flag:")
-    [print("  -", f) for f in flags] or print("  (tidak ada)")
-    print(GENRES[a.genre]["rubrik"])
+    print("Flags:")
+    [print("  -", f) for f in flags] or print("  (none)")
+    print(GENRES[selected]["rubrik"])
 
 
 if __name__ == "__main__":

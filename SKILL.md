@@ -1,65 +1,58 @@
 ---
 name: skor-naskah-animasi
-description: Scores the viral potential of Indonesian short-form animation scripts or TikTok videos across 6 genres (komedi-horor, horor, komedi-pov, fantasi, drama, sketsa) on a 100-point scale, and analyzes TikTok animation channels to uncover retention & shareability patterns. Use when the user sends a script/naskah, asks "nilai naskah", "skor viral", "cek video", or wants to analyze Indonesian TikTok animation channels.
+description: Scores the viral potential of short-form animation scripts or TikTok/Reels/Shorts videos across 6 genres (komedi-horor, horor, komedi-pov, fantasi, drama, sketsa) on a 100-point scale with automatic per-genre ranking, and analyzes competitor channels for retention and shareability patterns. Use when the user sends a script/naskah, asks to score/review/check a script or video, or wants to analyze animation channels.
 ---
 
-# Skor Naskah Animasi Indonesia + Analisis Pola Viral
+# Short-Form Animation Script Scorer & Viral Pattern Analyzer
 
-Balas pakai bahasa Indonesia santai, langsung ke poin, dan jujur soal skor serta kelemahan naskah.
+Reply in the same language as the user (Indonesian or English), concise, direct, and honest about script weaknesses.
 
-Baca `resources/riset.md` dulu: isinya temuan riset lintas 6 genre (1.185 video animasi Indonesia), studi kasus uji A/B, dan tabel kalibrasi.
+Read `resources/riset.md` first: it contains research across 1,185+ Indonesian animation videos (6 genres), live A/B retention proof, and the calibration table.
 
-## Mode 1 — Nilai naskah (paling sering)
+## Mode 1 — Score a script (primary workflow)
 
-1. Tentukan genre naskah yang paling cocok (atau pakai yang diminta user):
-   `komedi-horor` · `horor` · `komedi-pov` · `fantasi` · `drama` · `sketsa`
-2. Simpan naskah ke file `.txt`, satu kalimat per baris. Timestamp opsional (`12: teks`). Tanpa timestamp, waktu diestimasi 2,0 kata/detik. Baris `[SFX ...]`/`[CUT ...]`/`[MUSIK ...]` dihitung 1,5 detik.
-   Baris pertama WAJIB teks hook di layar (overlay, 0 detik): `0: [VISUAL teks hook: "TEKS HOOK SINGKAT"]`. Tanpa ini skor otomatis `-3`. Buat transkrip channel lain, jalankan dengan `--no-visual`.
-3. Jalankan lapisan otomatis (maks 45):
+1. Save the script to a `.txt` file, one sentence/beat per line. Optional leading timestamp (`12: text`). Without timestamps, timing is estimated at 2.0 words/sec. `[SFX ...]`/`[CUT ...]`/`[MUSIK ...]` lines count as 1.5s.
+   Line 1 MUST declare the frame 0:00 on-screen hook overlay: `0: [VISUAL teks hook: "SHORT HOOK TEXT"]`. Missing it deducts `-3`. Pass `--no-visual` only for raw ASR transcripts.
+2. Run the automated layer (`--genre auto` is default and scores **all 6 genres**, ranking the best fit):
    ```
-   python3 scripts/skor_naskah.py naskah.txt --genre GENRE --part N --caption "caption tiktok"
+   python3 scripts/skor_naskah.py naskah.txt --part N --caption "tiktok caption"
    ```
-4. Nilai lapisan manual (maks 55) sesuai rubrik genre yang dicetak skrip (`M1` Hook 0–8, `M2` Premis/Misteri/Taruhan 0–20, `M3` Tengah/Punchline/Eskalasi 0–15, `M4` Ending/Twist/Cliffhanger 0–12).
-5. Total = otomatis + manual. Kalau flag otomatis salah konteks, koreksi dan sebutin.
-6. Format jawaban:
-   - Genre terdeteksi + skor total + rincian (otomatis vs M1–M4), 1 baris alasan per komponen
-   - Detik ke berapa yang lemah
-   - Maks 3 perbaikan paling ngaruh, termasuk contoh tulis ulang 0–5 detik
-   - Cek caption: buka pakai pertanyaan/hook (jangan dibuka `"Part x/y"`), nggak bocorin jawaban (untuk misteri), info part taruh di akhir
-   - Kalau premisnya terlalu mirip video viral orang lain, ingetin buat ganti premis
-   - Patokan: ≥80 siap produksi/upload, 65–79 revisi hook/teks layar/caption, <65 rombak struktur. Skor = kemiripan sama pola yang kebukti, bukan jaminan viral.
+   *(Pass `--genre komedi-horor|horor|komedi-pov|fantasi|drama|sketsa` to lock a specific genre.)*
+3. Score the manual layer (max 55) using the genre-specific rubric printed by the script (`M1` Hook 0–8, `M2` Premise/Mystery/Stakes 0–20, `M3` Mid-video Punchline/Escalation 0–15, `M4` Ending/Twist/Cliffhanger 0–12).
+4. Total = Auto (45) + Manual (55). If an automated flag misreads context, override and explain it.
+5. Output format:
+   - Per-genre auto fit summary + final total score for the best-fit genre (Auto vs M1–M4 breakdown, 1-line rationale per item)
+   - Weakest timestamps / seconds
+   - Top 3 highest-impact fixes, including a rewrite for seconds 0–5
+   - Caption audit: must open with a hook/question (never `"Part x/y"`), must not spoil mystery genres, put part label at the end
+   - Warn if the premise closely copies an existing viral video
+   - Benchmarks: `>= 80` ready for production/upload, `65–79` revise 0–5s hook/overlay/caption first, `< 65` rework structure/premise. Score measures alignment with proven retention/share patterns, not a guarantee of virality.
 
-### Checklist Eksekusi & Retensi (wajib dicek bareng skor)
-1. **Hook visual `0:00`:** teks hook besar harus muncul langsung dari frame 0 (jangan animasi dari `scale(0)`), bukan cuma di cover.
-2. **Jangan bocorin akhir di tengah (khusus `komedi-horor` / `horor`):** di Part 1, pertahankan ruang debat 50/50 (*setan atau manusia?*).
-3. **End card anti-drop (bukti `1:07`):** layar hitam diam maksimal **1,0–1,2 detik** atau **tanpa layar hitam sama sekali** (tempel CTA langsung di atas adegan akhir sambil audio masih jalan).
-4. **Komen & Playlist:** cukup **1 pinned comment** pertanyaan 1-ketikan (mis. A/B/C) via HP tanpa *engagement bait* ("100 komen..."), dan masukkan ke Playlist bila berseri.
-5. **Evaluasi minimal 24–48 jam:** jangan vonis video mentok sebelum 24–48 jam (video dengan full watch ≥25% bisa bangkit di Gelombang 2 setelah beberapa jam sepi).
+### Production & Retention Checklist (always verify alongside score)
+1. **Frame `0:00` visual hook:** big hook text must appear from frame 0 (never animate up from `scale(0)`), not just on the cover.
+2. **Keep Part 1 mystery open (`komedi-horor` / `horor`):** leave 50/50 debate room (*ghost vs human?*) so viewers comment.
+3. **Anti-drop end card (`1:07` proof):** keep silent black end cards `<= 1.0–1.2s` max, or overlay CTA/poll directly on the final scene while audio is still running.
+4. **Comments & Playlists:** use 1 pinned comment with a low-friction 1-key prompt (e.g., A/B/C), avoid explicit engagement bait ("100 comments..."), and group episodic parts into a Playlist.
+5. **Evaluate at 24–48 hours minimum:** never declare a video dead before 24–48h (videos with >=25% full watch frequently catch a 2nd FYP wave after hours of flat views).
 
-## Mode 2 — Nilai video yang udah tayang
+## Mode 2 — Audit an already-published video
 
-- Kalau ada transkrip (dari collector, field `transcript`), pakai Mode 1 (`--no-visual` bila tanpa info overlay).
-- Kalau nggak ada transkrip (TikTok sering nggak bikin ASR buat video dialog/3D): buka video di browser, pause, seek tiap 4 detik (`document.querySelector('video').currentTime = t`), screenshot, terus baca subtitle yang nempel di layar. Bilang ke user kalau audio nggak kedengeran dan bisa ada dialog yang kelewat.
+- If a transcript exists (from `tiktok_collector.js`), run Mode 1 with `--no-visual`.
+- If TikTok has no ASR transcript: inspect frames every 4s in browser (`document.querySelector('video').currentTime = t`), read burned-in subtitles, and note any potential missed audio cues.
 
-## Mode 3 — Analisis pola dari data TikTok
+## Mode 3 — Analyze TikTok competitor patterns
 
-1. Buka tiktok.com di browser. Paste `scripts/tiktok_collector.js` ke DevTools Console, lalu:
-   - buka profil/search → `await __scroll(8)` (ulangi per channel; pindah halaman lewat klik link, atau reload lalu paste ulang, data aman di localStorage)
-   - transkrip top/flop: `await __subs(__topBottom('channel', 5))`
-   - `__export()` → download `tiktok_data.json`
-2. Analisis:
+1. Open `tiktok.com` in browser DevTools Console, paste `scripts/tiktok_collector.js`, then run:
+   - `await __scroll(8)` across profiles/searches
+   - `await __subs(__topBottom('channel', 5))` for top vs flop transcripts
+   - `__export()` to download `tiktok_data.json`
+2. Analyze:
    ```
-   python3 scripts/analisis.py tiktok_data.json                          # ringkasan + efek fitur
-   python3 scripts/analisis.py tiktok_data.json --channel kacaurus       # top vs flop 1 channel
-   python3 scripts/analisis.py tiktok_data.json --channel namachannel --skor
+   python3 scripts/analisis.py tiktok_data.json
+   python3 scripts/analisis.py tiktok_data.json --channel kacaurus
+   python3 scripts/analisis.py tiktok_data.json --channel yourchannel --skor
    ```
-3. Aturan analisis (penting, jangan dilanggar):
-   - Bandingin top vs flop **di dalam channel yang sama**. Beda lintas channel biasanya efek ukuran channel, bukan format.
-   - Buang video < 3 hari dan video promo/kompilasi/sponsor.
-   - Share rate (share/views) itu sinyal utama.
-   - Bedah per detik pakai transkrip ber-timestamp: 0–5 detik, 8 detik, tengah, 5 detik terakhir.
-   - Jujur soal ukuran sampel dan bedain korelasi vs sebab.
-4. Kalau temuan baru bertentangan sama `resources/riset.md`, laporin dan usulkan update bobot di `scripts/skor_naskah.py`.
+3. Analysis rules: compare top vs flop **within the same channel** (share rate is primary signal), drop videos `< 3 days` old and promos/compilations/sponsors, and dissect transcripts second-by-second.
 
-## Kalibrasi berkelanjutan
-Tiap ada views 48 jam setelah upload, bandingin sama skor naskahnya. Catat yang meleset jauh di `resources/riset.md` bagian "Log kalibrasi".
+## Continuous Calibration
+Log actual 48-hour views, AWT, and full-watch% in `resources/riset.md` under `## Log kalibrasi` whenever results diverge from predictions.

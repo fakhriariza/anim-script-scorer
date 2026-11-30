@@ -1,70 +1,81 @@
-# Skor Naskah Animasi
+# Short-Form Animation Script Scorer (`skor-naskah-animasi`)
 
-[![Python 3](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python&logoColor=white)](#1-cli-python-tanpa-install-library-tambahan)
-[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen)](#1-cli-python-tanpa-install-library-tambahan)
-[![6 Genres](https://img.shields.io/badge/Genres-6%20Animasi%20ID-purple)](#6-genre-yang-didukung)
-[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Claude%20%7C%20Antigravity-orange)](#2-skill-untuk-claude-code--google-antigravity)
+[![Python 3](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python&logoColor=white)](#1-python-cli-zero-dependencies)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen)](#1-python-cli-zero-dependencies)
+[![6 Genres](https://img.shields.io/badge/Genres-6%20Auto--Ranked-purple)](#6-supported-genres)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Claude%20%7C%20Antigravity-orange)](#2-install-as-an-ai-agent-skill)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
-**AI Agent Skill + CLI Python** untuk menilai kualitas & potensi viral **semua genre naskah animasi pendek Indonesia** (TikTok, Reels, Shorts) dengan skala **100 poin** — sebelum lu buang waktu produksi audio dan render animasi.
+**AI Agent Skill + zero-dependency Python CLI** to audit and score short-form animation scripts (TikTok, Reels, YouTube Shorts) on a **100-point scale** — **automatically ranking your script across 6 genres** before you spend hours animating, voicing, and rendering.
 
-Dibangun dari **riset 1.185 video animasi Indonesia** (849 video dataset awal + 70 transkrip ber-timestamp + 44 komedi horor + 292 kartu profil dari `@vernalta`, `@tekotokworld`, `@tahilalats`, `@dhotdesign`) serta **uji A/B riil** di akun `@disituada.setan`.
+Grounded in **1,185+ analyzed Indonesian short-form animation videos across 11+ channels** (849 initial dataset + 70 timestamped ASR transcripts + 44 horror-comedy samples + 292 video cards from `@vernalta`, `@tekotokworld`, `@tahilalats`, `@dhotdesign`) plus **live A/B retention testing** on `@disituada.setan`.
 
 ---
 
-## 6 Genre yang Didukung
+## Why audit scripts before animating?
 
-Skoring otomatis & rubrik manual otomatis menyesuaikan struktur tiap genre:
+In short-form animation, most underperforming videos don't fail because of 3D/2D art quality — they fail because **seconds 0–5 miss a concrete hook**, the **format fights its runtime**, or a **3-second silent black end card kills completion rate**.
 
-| Flag `--genre` | Contoh Channel | Sweet Spot Durasi | Fokus Penilaian Utama |
+Run your `.txt` script once and get:
+1. **Per-genre compatibility ranking (`--genre auto`, default):** instantly see whether your script fits best as `komedi-horor`, `horor`, `komedi-pov`, `fantasi`, `drama`, or `sketsa`.
+2. **Automated 45-point structural audit:** detects weak openings, missing concrete numbers/anchors in the first 8 seconds, dead gaps >5s, runtime mismatches, missing frame `0:00` hook text, early spoilers, and caption mistakes.
+3. **Genre-tailored 55-point manual rubric (`M1–M4`):** actionable review criteria for hooks, stakes, mid-video payoffs, and shareable endings.
+
+---
+
+## 6 Supported Genres
+
+| Genre (`--genre`) | Benchmark Channels | Sweet Spot | What Scores Highest |
 |---|---|---|---|
-| `komedi-horor` | Kacaurus, Tahilalats (rumah angker), Disitu Ada Setan | `55–150 dtk` | Aktivitas biasa + kejanggalan horor, punchline dari karakter (bukan hantu gemoy), teka-teki akhir |
-| `horor` | Kelir Malam, Rawi, Dhot Design (seri misteri) | `55–150 dtk` | Aturan kampung/pantangan di kalimat 1, lokasi spesifik, eskalasi tegang, 1 detail ganjil |
-| `komedi-pov` | Kacaurus, Vernalta | `50–150 dtk` | POV "Gue lagi...", dilema absurd + angka konkret (`1 M`, `Rp139rb`), klimaks pecah |
-| `fantasi` | Bloxyku | `55–150 dtk` | Aturan dunia unik di 0–3 dtk + taruhan emosional/nasib tokoh + ganti POV antar-part |
-| `drama` | Tekotok, Random Animasi | `90–420 dtk` | Konflik ketidakadilan/relasi memanas, empati tokoh utama, titik balik tengah, karma/cliffhanger |
-| `sketsa` | Mantoon, Anw Cartoon, Tahilalats pendek | `15–45 dtk` | Hook instan 0–2 dtk tanpa basa-basi, celetukan lokal/bahasa daerah, punchline tag-teman |
+| `komedi-horor` | Kacaurus, Tahilalats (haunted house), Disitu Ada Setan | `55–150s` | Normal routine + eerie anomaly, comedy from characters (not goofy ghosts), twist + A/B mystery |
+| `horor` | Kelir Malam, Rawi, Dhot Design (mystery arcs) | `55–150s` | Specific village rule/taboo in line 1, grounded daily details, steady dread, 1 chilling closing detail |
+| `komedi-pov` | Kacaurus, Vernalta | `50–150s` | "I was just..." relatable POV + absurd dilemma + concrete prices/numbers, snappy payoff |
+| `fantasi` | Bloxyku | `55–150s` | Clear "In this world..." rule in seconds 0–3, immediate personal/romance stakes, POV shifts |
+| `drama` | Tekotok, Random Animasi | `90–420s` | Heated family/relationship unfairness right at 0s, strong audience sympathy, mid-arc confrontation, karma/cliffhanger |
+| `sketsa` | Mantoon, Anw Cartoon, short Tahilalats | `15–45s` | Zero-exposition instant premise (0–2s), snappy local/regional banter, tag-a-friend finale |
 
 ---
 
-## Temuan Data Riil (Bukan Teori)
+## Evidence Behind the Rubric (1,185+ Videos)
 
-### 1. Benchmark Channel Besar Indonesia (1.185 video)
-* **Kacaurus** (komedi-horor POV): format *"kayak horor, ternyata belokan manusia/situasi absurd"* (mis. pesanan seblak ke gang kuburan **10,6 juta views**) dapet share rate **0,5–1,6%**, sedangkan *"hantu dibikin lucu dari awal"* cuma **0,03–0,1%**.
-* **`@vernalta`** (8,3M follower · median 106,3K · max **40,5M**): hook teks 1 baris di cover langsung ke situasi absurd/meme (*"saat mau masuk surga"* 40,5M, *"Optimum Pride versi animasi"* 29,1M) + rapikan serial pakai **Playlist**.
-* **`@tekotokworld`** (1,5M follower · median **675K** · max **3,7M**): konsisten serial drama/obsesi relasi (*Poligami #7* 3,7M, *Obsesif Part 6* 3,0M) menjaga median tetap sangat tinggi.
-* **`@tahilalats`** (2,6M follower · median 33,15K · max **4,3M**): video #1 (**4,3M = ~130× median!**) menggabungkan horor-komedi + angka konkret (*"Ditawarin kerjaan buat jaga rumah angker dan dibayar 1 M"*), sementara video sponsor/iklan cuma **3,8K–3,9K**.
-* **`@dhotdesign`** (7,7M follower · median **993K** · max **3,3M**): serial misteri sekolah pakai karakter tetap (*13 DETIK PART 6* 3,3M, *Aku Masih Di Sini PART 11* 2,6M) jauh ngalahin postingan gambar Q&A statis (446K–511K).
+### 1. Patterns Across Top Indonesian Animation Channels
+* **Kacaurus** (horror-comedy POV): *"looks like horror, turns into human/absurd twist"* (e.g., seblak delivery to a graveyard alley, **10.6M views**) achieved **0.5–1.6% share rate**, beating *"goofy/cute ghosts from second 0"* (**0.03–0.1%**).
+* **`@vernalta`** (8.3M followers · median 106.3K · max **40.5M**): 1-line cover text hooks into absurd situations (*"saat mau masuk surga"* **40.5M**, *"Optimum Pride versi animasi"* **29.1M**) + organized **Playlists**.
+* **`@tekotokworld`** (1.5M followers · median **675K** · max **3.7M**): numbered dramatic/relationship thrillers (*Poligami #7* **3.7M**, *Obsesif Part 6* **3.0M**) keep channel medians remarkably high.
+* **`@tahilalats`** (2.6M followers · median 33.15K · max **4.3M**): #1 video (**4.3M = ~130× channel median!**) combines horror-comedy dilemma + concrete number (*"Ditawarin kerjaan buat jaga rumah angker dan dibayar 1 M"*), while sponsored promos drop to **3.8K–3.9K**.
+* **`@dhotdesign`** (7.7M followers · median **993K** · max **3.3M**): serialized school mysteries with recurring characters (*13 DETIK PART 6* **3.3M**, *Aku Masih Di Sini PART 11* **2.6M**) consistently outperform static `/photo/` Q&A posts (446K–511K).
 
-### 2. Studi Kasus Uji A/B Produksi (`@disituada.setan`)
-| Naskah | Skor | Views | Pelajaran Retensi |
-|---|---:|---:|---|
-| *Kenalin Geng* | **18** | 654 | Opening kenalan tanpa konflik |
-| *Lastri Minta Pulang* | **48** | 675 | Horor gelap tanpa hook angka/konflik di 0–5 dtk |
-| *Bon Gorengan P1* | **76** | **18.000** | Tanpa teks hook `0:00` → drop 50% di `0:01` (AWT 23,67s), tapi full watch **25,3%** → bangkit di Gelombang 2! |
-| *Bon Gorengan P2* | **69** | 2.164 (7j) | Pakai teks hook `0:00` → **AWT naik hampir 2× ke 43,68s**, TAPI end card hitam 3,2 dtk bikin **`Most viewers stopped at 1:07`** (full watch 12,8%) |
+### 2. Live Production A/B Proof (`@disituada.setan`)
 
-**Kesimpulan formula produksi:** gabungkan **teks hook `0:00` dari frame pertama** (tanpa animasi `scale(0)`) + **tanpa end card layar hitam >1,2 detik** (tempel CTA di atas adegan terakhir sambil audio jalan).
+| Script | Genre | Score | Views | Key Retention Finding |
+|---|---|---:|---:|---|
+| *Kenalin Geng* | `komedi-pov` | **18** | 654 | Intro opener without conflict |
+| *Lastri Minta Pulang* | `horor` | **48** | 675 | Dark horror without a concrete 0–5s hook |
+| *Bon Gorengan P1* | `komedi-horor` | **76** | **18,000** | Missing `0:00` text overlay → 50% drop at `0:01` (23.67s AWT), yet **25.3% full-watch** drove a Wave-2 FYP surge |
+| *Bon Gorengan P2* | `komedi-horor` | **69** | 2,164 (7h) | Added `0:00` text hook → **AWT nearly doubled to 43.68s (63.7%)**, but a 3.2s black end card triggered **`Most viewers stopped at 1:07`** (12.8% full-watch) |
+
+**Proven formula:** show big on-screen hook text from **frame `0:00`** (never animate from `scale(0)`), and keep silent black end cards **`<= 1.0–1.2s`** (or overlay your CTA directly on the final scene while audio plays).
 
 ---
 
-## Cara Pakai
+## Quick Start
 
-### 1. CLI Python (tanpa install library tambahan)
+### 1. Python CLI (Zero Dependencies)
 
-Cukup Python 3 standar:
+Requires only standard Python 3.8+:
 
 ```bash
 git clone https://github.com/fakhriariza/skor-naskah-animasi.git
 cd skor-naskah-animasi
 
-# Nilai naskah sesuai genre-nya
+# Auto-detect & rank across all 6 genres (default)
+python3 scripts/skor_naskah.py resources/kalibrasi/p1_bon.txt --part 1
+
+# Or force a specific genre + audit your caption
 python3 scripts/skor_naskah.py naskah.txt --genre komedi-horor --part 1 --caption "Menurut kalian ini ulah siapa?! 👀 Part 1/3"
-python3 scripts/skor_naskah.py resources/kalibrasi/lastri.txt --genre horor --part 1
-python3 scripts/skor_naskah.py resources/kalibrasi/kac_seblak.txt --genre komedi-horor --no-visual
 ```
 
-Format file `.txt`: satu kalimat per baris (timestamp depan & tag `[VISUAL ...]` / `[SFX ...]` opsional):
+Format your script `.txt` with one beat/line per line (timestamps & `[VISUAL ...]` / `[SFX ...]` tags optional):
 
 ```txt
 0: [VISUAL teks hook: "BON Rp139.000 ATAS NAMA GUE"]
@@ -72,32 +83,42 @@ Format file `.txt`: satu kalimat per baris (timestamp depan & tag `[VISUAL ...]`
 5: Atas nama gue, tulisannya bukan tulisan gue.
 ```
 
-**Contoh output terminal:**
+**Real CLI output (`--genre auto`):**
 
 ```text
-Genre: komedi-horor (Komedi Horor (Kacaurus, Tahilalats rumah angker, Disitu Ada Setan)) | Durasi ~60s | Skor otomatis: 35/45
+Estimated duration ~60s | Per-genre fit (Auto /45):
+  ★ komedi-pov    35/45  (best fit)
+    komedi-horor  35/45
+    fantasi       32/45
+    horor         32/45
+    sketsa        30/45
+    drama         27/45
+
+Selected: komedi-pov (Everyday POV Comedy (Kacaurus, Vernalta)) | Auto score: 35/45
   hook_auto    12
   konkret      8
   lokal_auto   10
   struktur     8
   penalti      -3
-Flag:
-  - Belum ada teks hook di layar dari frame 0:00. ...
+Flags:
+  - Missing frame 0:00 on-screen hook text (`[VISUAL teks hook: ...]`). ...
 
-LAPISAN MANUAL [komedi-horor] (55 poin) — dinilai dengan membaca naskah:
-  M1 Hook terasa (0–8): ...
+MANUAL LAYER [komedi-pov] (55 pts) — score by reading the script:
+  M1 Relatable POV hook (0–8): ...
 ```
 
-**Patokan skor total (Otomatis 45 + Manual 55):**
-* **`≥ 80`:** Siap produksi & upload.
-* **`65 – 79`:** Premis udah kuat — revisi hook 0–5 dtk, teks layar, atau caption dulu.
-* **`< 65`:** Jangan produksi dulu — rombak struktur atau premisnya.
+*(Pass `--no-visual` when scoring raw ASR transcripts without overlay metadata, or `--json` for machine-readable output.)*
+
+**Score Tiers (Auto 45 + Manual 55 = 100 pts):**
+* **`>= 80`:** Ready for voiceover & animation production.
+* **`65 – 79`:** Solid premise — tighten seconds 0–5, frame-0 hook text, or caption before animating.
+* **`< 65`:** Rework structure or premise before spending production hours.
 
 ---
 
-### 2. Skill untuk Claude Code & Google Antigravity
+### 2. Install as an AI Agent Skill
 
-Pasang sebagai skill supaya AI otomatis memilih genre, menjalankan `skor_naskah.py`, menilai rubrik manual `M1–M4`, mengecek checklist retensi, dan menulis ulang detik 0–5 yang lemah:
+Let your coding/writing assistant automatically score every script draft, flag weak seconds, check retention rules, and rewrite seconds 0–5:
 
 **Claude Code:**
 ```bash
@@ -109,45 +130,48 @@ git clone https://github.com/fakhriariza/skor-naskah-animasi.git ~/.claude/skill
 git clone https://github.com/fakhriariza/skor-naskah-animasi.git ~/.gemini/antigravity/skills/skor-naskah-animasi
 ```
 
-Tinggal chat:
-> *"Nilai naskah drama ini: [tempel naskah]"*
-> *"Skor viral naskah sketsa ini + bikinin 3 variasi hook 0–5 detiknya"*
+Then prompt naturally:
+> *"Score this animation script and tell me which genre fits best: [paste script]"*
+> *"Nilai naskah ini buat Part 1 + bikinin 3 opsi hook 0–5 detiknya"*
 
 ---
 
-### 3. Upload ke Claude.ai / Claude Desktop
+### 3. Upload to Claude.ai / Claude Desktop
 
-1. Download repo ini sebagai `.zip` (**Code → Download ZIP**).
-2. Buka **Settings → Capabilities** (atau **Customize → Skills**).
-3. Nyalakan **Code execution and file creation**, lalu **Upload skill** dan pilih `.zip`-nya.
+1. Download this repository as a `.zip` (**Code → Download ZIP**).
+2. Go to **Settings → Capabilities** (or **Customize → Skills**).
+3. Enable **Code execution and file creation**, click **Upload skill**, and select the `.zip`.
 
 ---
 
-## Mode Bonus: Riset Kompetitor TikTok Sendiri
+## Bonus Mode: Analyze Any TikTok Channel Yourself
 
-1. Buka profil/search TikTok di browser → paste isi `scripts/tiktok_collector.js` ke DevTools Console.
-2. Jalankan `await __scroll(8)` → ambil transkrip top vs flop lewat `await __subs(__topBottom('namachannel', 5))` → `__export()` untuk download `tiktok_data.json`.
-3. Analisis hasilnya:
+1. Open a TikTok profile or search page in your browser DevTools Console and paste `scripts/tiktok_collector.js`.
+2. Run `await __scroll(8)` → fetch top vs flop transcripts via `await __subs(__topBottom('channelname', 5))` → download `tiktok_data.json` with `__export()`.
+3. Run the analyzer:
    ```bash
-   python3 scripts/analisis.py tiktok_data.json --channel namachannel --skor
+   python3 scripts/analisis.py tiktok_data.json --channel channelname --skor
    ```
+   *(Automatically excludes videos `< 3 days` old and promo/compilation clips, and compares top vs flop within the same channel by share rate.)*
 
-## Struktur Folder
+---
+
+## Repository Structure
 
 ```text
 skor-naskah-animasi/
-├── SKILL.md                  # Instruksi skill + rubrik 6 genre + checklist retensi
-├── README.md                 # Dokumentasi & rangkuman temuan riset
-├── LICENSE                   # Lisensi MIT
+├── SKILL.md                  # Agent skill instructions + 6-genre manual rubrics + retention checklist
+├── README.md                 # Documentation & empirical benchmarks
+├── LICENSE                   # MIT License
 ├── scripts/
-│   ├── skor_naskah.py        # Skoring otomatis multi-genre (--genre)
-│   ├── analisis.py           # Analisis top vs flop dari data collector
-│   └── tiktok_collector.js   # Helper DevTools Console TikTok
+│   ├── skor_naskah.py        # Multi-genre automated script scorer (--genre auto + 6 genres)
+│   ├── analisis.py           # Within-channel top vs flop analyzer
+│   └── tiktok_collector.js   # Browser DevTools Console collector
 └── resources/
-    ├── riset.md              # Data 1.185 video, temuan 6 genre, studi A/B & log kalibrasi
-    └── kalibrasi/            # 5 contoh naskah terkalibrasi (18K, 10,6jt, hingga 654 views)
+    ├── riset.md              # 1,185+ video research, 6-genre breakdown, A/B case study & calibration log
+    └── kalibrasi/            # 5 calibrated scripts (18K, 10.6M, down to 654 views)
 ```
 
-## Lisensi
+## License
 
-[MIT License](LICENSE) — bebas dipakai, dimodifikasi, dan dikalibrasi untuk channel animasi atau storytelling lu.
+[MIT License](LICENSE) — free to use, adapt, and calibrate for your own animation or storytelling channel.
