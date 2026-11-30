@@ -3,7 +3,7 @@
 [![Python 3](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python&logoColor=white)](#1-python-cli-zero-dependencies)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen)](#1-python-cli-zero-dependencies)
 [![6 Genres](https://img.shields.io/badge/Genres-6%20Auto--Ranked-purple)](#6-supported-genres)
-[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Claude%20%7C%20Antigravity-orange)](#2-install-as-an-ai-agent-skill)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Claude%20%7C%20Antigravity%20%7C%20Muse%20by%20Meta-orange)](#2-install-as-an-ai-agent-skill)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
 **AI Agent Skill (Script Scorer + Creative Muse) & zero-dependency Python CLI** to brainstorm, draft, and score short-form animation scripts (TikTok, Reels, YouTube Shorts) on a **100-point scale** — **automatically ranking your script across 6 genres** before you spend hours animating, voicing, and rendering.
@@ -139,7 +139,7 @@ Then prompt naturally:
 
 ### 3. Creative Muse Mode (Brainstorm, Draft & Auto-Score)
 
-When installed in Claude or Antigravity, the skill doubles as an **evidence-backed writing partner**:
+When installed in Claude, Antigravity, or Muse by Meta, the skill doubles as an **evidence-backed writing partner**:
 * **Premise Generator:** Pitches 3–5 original ideas tailored to your chosen setting/genre using concrete numbers, rules, and local anchors proven in the 1,185-video dataset.
 * **Draft + Self-Score Loop:** Writes a full timestamped beat-by-beat script (including frame `0:00` visual overlay, `<= 1.2s` end-card spec, caption, and 1 pinned comment), then immediately runs `scripts/skor_naskah.py` + `M1–M4` and iterates until the script hits **`>= 80/100`**.
 * **Hook & Twist Doctor:** Rewrites weak 0–5s openings, mid-video punchlines, and endings on demand.
@@ -151,6 +151,16 @@ When installed in Claude or Antigravity, the skill doubles as an **evidence-back
 1. Download this repository as a `.zip` (**Code → Download ZIP**).
 2. Go to **Settings → Capabilities** (or **Customize → Skills**).
 3. Enable **Code execution and file creation**, click **Upload skill**, and select the `.zip`.
+
+---
+
+### 5. Use with Muse by Meta (Web, Mobile, or WhatsApp)
+
+Because **Muse by Meta** runs in an isolated Linux environment and reads `SKILL.md` workflow instructions + zero-dependency Python 3 out of the box, you can run it two ways:
+
+1. **Direct GitHub URL in Muse chat (recommended — runs `skor_naskah.py` inside Muse's VM):**
+   > *"Clone `https://github.com/fakhriariza/anim-script-scorer`, read `SKILL.md` and `resources/riset.md`, then run `scripts/skor_naskah.py` to score this script across all 6 genres (or brainstorm & draft a new script scoring >= 80): [paste script or topic]"*
+2. **Paste `SKILL.md` directly** into Muse (Web, Mobile, or WhatsApp) as a custom workflow instruction for fast ideation, Creative Muse mode, and manual `M1–M4` scoring.
 
 ---
 
