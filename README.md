@@ -1,4 +1,4 @@
-# Short-Form Animation Script Scorer (`skor-naskah-animasi`)
+# Short-Form Animation Script Scorer & Creative Muse
 
 [![Python 3](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python&logoColor=white)](#1-python-cli-zero-dependencies)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen)](#1-python-cli-zero-dependencies)
@@ -6,7 +6,7 @@
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Claude%20%7C%20Antigravity-orange)](#2-install-as-an-ai-agent-skill)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
-**AI Agent Skill + zero-dependency Python CLI** to audit and score short-form animation scripts (TikTok, Reels, YouTube Shorts) on a **100-point scale** — **automatically ranking your script across 6 genres** before you spend hours animating, voicing, and rendering.
+**AI Agent Skill (Script Scorer + Creative Muse) & zero-dependency Python CLI** to brainstorm, draft, and score short-form animation scripts (TikTok, Reels, YouTube Shorts) on a **100-point scale** — **automatically ranking your script across 6 genres** before you spend hours animating, voicing, and rendering.
 
 Grounded in **1,185+ analyzed Indonesian short-form animation videos across 11+ channels** (849 initial dataset + 70 timestamped ASR transcripts + 44 horror-comedy samples + 292 video cards from `@vernalta`, `@tekotokworld`, `@tahilalats`, `@dhotdesign`) plus **live A/B retention testing** on `@disituada.setan`.
 
@@ -65,8 +65,8 @@ Run your `.txt` script once and get:
 Requires only standard Python 3.8+:
 
 ```bash
-git clone https://github.com/fakhriariza/skor-naskah-animasi.git
-cd skor-naskah-animasi
+git clone https://github.com/fakhriariza/anim-script-scorer.git
+cd anim-script-scorer
 
 # Auto-detect & rank across all 6 genres (default)
 python3 scripts/skor_naskah.py resources/kalibrasi/p1_bon.txt --part 1
@@ -122,21 +122,31 @@ Let your coding/writing assistant automatically score every script draft, flag w
 
 **Claude Code:**
 ```bash
-git clone https://github.com/fakhriariza/skor-naskah-animasi.git ~/.claude/skills/skor-naskah-animasi
+git clone https://github.com/fakhriariza/anim-script-scorer.git ~/.claude/skills/anim-script-scorer
 ```
 
 **Google Antigravity:**
 ```bash
-git clone https://github.com/fakhriariza/skor-naskah-animasi.git ~/.gemini/antigravity/skills/skor-naskah-animasi
+git clone https://github.com/fakhriariza/anim-script-scorer.git ~/.gemini/antigravity/skills/anim-script-scorer
 ```
 
 Then prompt naturally:
 > *"Score this animation script and tell me which genre fits best: [paste script]"*
-> *"Nilai naskah ini buat Part 1 + bikinin 3 opsi hook 0–5 detiknya"*
+> *"Act as my muse — pitch 5 horror-comedy premises set in a night market, then draft the best one and score it >= 80."*
+> *"Give me 3 stronger 0–5s hooks and a better twist for this draft: [paste script]"*
 
 ---
 
-### 3. Upload to Claude.ai / Claude Desktop
+### 3. Creative Muse Mode (Brainstorm, Draft & Auto-Score)
+
+When installed in Claude or Antigravity, the skill doubles as an **evidence-backed writing partner**:
+* **Premise Generator:** Pitches 3–5 original ideas tailored to your chosen setting/genre using concrete numbers, rules, and local anchors proven in the 1,185-video dataset.
+* **Draft + Self-Score Loop:** Writes a full timestamped beat-by-beat script (including frame `0:00` visual overlay, `<= 1.2s` end-card spec, caption, and 1 pinned comment), then immediately runs `scripts/skor_naskah.py` + `M1–M4` and iterates until the script hits **`>= 80/100`**.
+* **Hook & Twist Doctor:** Rewrites weak 0–5s openings, mid-video punchlines, and endings on demand.
+
+---
+
+### 4. Upload to Claude.ai / Claude Desktop
 
 1. Download this repository as a `.zip` (**Code → Download ZIP**).
 2. Go to **Settings → Capabilities** (or **Customize → Skills**).
@@ -159,8 +169,8 @@ Then prompt naturally:
 ## Repository Structure
 
 ```text
-skor-naskah-animasi/
-├── SKILL.md                  # Agent skill instructions + 6-genre manual rubrics + retention checklist
+anim-script-scorer/
+├── SKILL.md                  # Agent skill instructions + 6-genre rubrics + Creative Muse + retention checklist
 ├── README.md                 # Documentation & empirical benchmarks
 ├── LICENSE                   # MIT License
 ├── scripts/

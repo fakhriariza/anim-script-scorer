@@ -1,9 +1,9 @@
 ---
-name: skor-naskah-animasi
-description: Scores the viral potential of short-form animation scripts or TikTok/Reels/Shorts videos across 6 genres (komedi-horor, horor, komedi-pov, fantasi, drama, sketsa) on a 100-point scale with automatic per-genre ranking, and analyzes competitor channels for retention and shareability patterns. Use when the user sends a script/naskah, asks to score/review/check a script or video, or wants to analyze animation channels.
+name: anim-script-scorer
+description: Scores the viral potential of short-form animation scripts or TikTok/Reels/Shorts videos across 6 genres (komedi-horor, horor, komedi-pov, fantasi, drama, sketsa) on a 100-point scale with automatic per-genre ranking, acts as a Creative Muse to brainstorm premises, write full timestamped drafts, and punch up hooks/twists, and analyzes competitor channels for retention and shareability patterns. Use when the user sends a script/naskah, asks to score/review/check a script or video, wants to "brainstorm ideas", "write a script", "muse", "ide cerita", "bikin naskah", or wants to analyze animation channels.
 ---
 
-# Short-Form Animation Script Scorer & Viral Pattern Analyzer
+# Short-Form Animation Script Scorer & Creative Muse
 
 Reply in the same language as the user (Indonesian or English), concise, direct, and honest about script weaknesses.
 
@@ -56,3 +56,21 @@ Read `resources/riset.md` first: it contains research across 1,185+ Indonesian a
 
 ## Continuous Calibration
 Log actual 48-hour views, AWT, and full-watch% in `resources/riset.md` under `## Log kalibrasi` whenever results diverge from predictions.
+
+## Mode 4 — Creative Muse (Brainstorm, Draft & Rewrite)
+
+Use this mode whenever the user wants fresh ideas, a brand-new script, or help unblocking a weak draft:
+
+1. **Idea Generation (3–5 concrete premises):**
+   - Given a topic, setting, or genre (or nothing at all — propose ideas from the 6 genres), pitch 3–5 concrete premises grounded in `resources/riset.md`.
+   - Every pitch MUST include: (a) specific everyday setting + concrete number/rule/price, (b) why viewers stay past second 5, (c) character-driven comedy or emotional turn (never cheap goofy ghosts), and (d) best-fit genre (`komedi-horor`, `horor`, `komedi-pov`, `fantasi`, `drama`, `sketsa`).
+   - Avoid cloning viral competitors verbatim — borrow proven structure/pacing, invent original situations.
+2. **Beat-by-Beat Drafting + Auto-Scoring Loop:**
+   - Turn the chosen premise into a full timestamped `.txt` script (including line 1 `0: [VISUAL teks hook: "..."]`, tight `<= 5s` beats, mid-video payoff, shareable ending, `<= 1.2s` end card or overlaid CTA, plus a question-led caption + 1 pinned comment).
+   - Immediately run `python3 scripts/skor_naskah.py <draft.txt> --part N --caption "..."` and evaluate `M1–M4` manually.
+   - If the draft scores `< 80/100`, revise weak timestamps/hooks/endings automatically and re-score until it clears `>= 80/100` (or clearly state any deliberate trade-off).
+3. **Hook & Twist Doctor:**
+   - When asked to "muse" on or punch up an existing rough draft, pitch:
+     - 3 stronger `0:00–0:05` hook variations (audio line + `0:00` visual overlay),
+     - 2 mid-video comedic or escalation upgrades (30–60% mark),
+     - 2 sharper ending twists or A/B debate cliffhangers.
