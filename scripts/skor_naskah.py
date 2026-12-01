@@ -82,6 +82,15 @@ COMEDY_CUE = re.compile(
     r"(tahu isi|gorengan|es teh|seblak|warkop|meledak|haha|wkwk|bercanda|kocak|lucu|prank|pelakunya|maling|bayar|cuci piring)",
     re.I,
 )
+AND_THEN = re.compile(r"^\s*(terus|lalu|habis itu|abis itu|setelah itu|kemudian|trus)\b", re.I)
+
+PSYCHOLOGY_CHECKLIST = """
+PSYCHOLOGY CHECK (Stop -> Stay -> Feel -> Finish -> Send):
+  1. Stop:   Familiar format/setup + unexpected pattern break?
+  2. Stay:   0–2s answers where/who/vibe/what to watch + opens an information gap?
+  3. Feel:   Close-your-eyes test (visualizable words) + about viewer's world?
+  4. Finish: Every beat adds new info, connects via 'but/therefore', & pays off setups (Chekhov's Gun)?
+  5. Send:   Retellable to a friend in 1 sentence + triggers high-energy emotion (humor/shock)?"""
 
 GENRES = {
     "komedi-horor": {
@@ -95,10 +104,10 @@ GENRES = {
         "dur_label": "55–150s",
         "rubrik": """
 MANUAL LAYER [komedi-horor] (55 pts) — score by reading the script:
-  M1 Hook feel (0–8): Read out of context, does it stop a viewer from scrolling?
-  M2 Mystery (0–20): Part 1 -> viewer genuinely debates ghost vs human/prank (50/50). Part 2+ -> clear NEW question.
-  M3 Mid-video punchline (0–15): At least 1 genuine laugh at 30–60% runtime; humor comes from characters/situations, NOT goofy ghosts.
-  M4 Ending twist (0–12): Subverted in the last 5–8s and retellable in 1 sentence.
+  M1 Hook feel (0–8): Familiar setup + pattern break? 0–2s answers where/who/vibe/focus + opens an information gap?
+  M2 Mystery (0–20): Information gap held (Part 1 -> 50/50 ghost vs human; Part 2+ -> NEW question), 'but/therefore' causal flow, visualizable wording.
+  M3 Mid-video punchline (0–15): Zero dead space; >=1 genuine laugh at 30–60% runtime from characters/situations (NOT goofy ghosts) + Chekhov's Gun setups planted.
+  M4 Ending twist (0–12): Pays off setups in the last 5–8s, high-energy humor/shock, & retellable in 1 sentence (Social Currency).
      Part 1 / mid-series: TWIST + leave an A/B debate open (ghost or human?). Max 6 if certainty is given away.
      Finale: full reveal allowed; score on chill + comedic payoff.""",
     },
@@ -113,10 +122,10 @@ MANUAL LAYER [komedi-horor] (55 pts) — score by reading the script:
         "dur_label": "55–150s",
         "rubrik": """
 MANUAL LAYER [horor] (55 pts) — score by reading the script:
-  M1 Rule/location hook (0–8): Specific taboo, elder's warning, or haunted place stated right in seconds 0–5?
-  M2 Horror escalation & mystery (0–20): Dread steadily builds; viewer needs to know who broke the rule or why.
-  M3 Grounded sensory details (0–15): Measured narration (~1.6 wps), realistic everyday sounds/objects (not cheap jumpscares).
-  M4 Eerie closing detail (0–12): Ends on 1 unsettling detail/line in the final 5–8s that lingers.""",
+  M1 Rule/location hook (0–8): Specific taboo/haunted place in 0–5s? Clear 0–2s orientation (where/who/vibe/focus) + open information gap?
+  M2 Horror escalation & mystery (0–20): Dread builds via 'but/therefore' causality (no flat 'and then'); viewer must learn who broke the rule or why.
+  M3 Grounded sensory details (0–15): Zero dead space; visualizable close-your-eyes phrasing (~1.6 wps), everyday sounds/objects, Chekhov's Gun clues planted.
+  M4 Eerie closing detail (0–12): Pays off planted clues in 1 unsettling detail/line in final 5–8s; retellable in 1 sentence (Social Currency).""",
     },
     "komedi-pov": {
         "label": "Everyday POV Comedy (Kacaurus, Vernalta)",
@@ -129,10 +138,10 @@ MANUAL LAYER [horor] (55 pts) — score by reading the script:
         "dur_label": "50–150s",
         "rubrik": """
 MANUAL LAYER [komedi-pov] (55 pts) — score by reading the script:
-  M1 Relatable POV hook (0–8): Instant 'that is so me' vibe + absurd dilemma in seconds 0–5?
-  M2 Escalating absurdity (0–20): Situation snowballs with funny logic or specific prices/numbers.
-  M3 Mid-video punchlines (0–15): At least 1–2 situational jokes or character reactions mid-runtime.
-  M4 Climax / reality snap (0–12): Strong final punchline or relatable twist people want to retell/share.""",
+  M1 Relatable POV hook (0–8): Familiar setup + pattern break, instant 'that is so me' + 0–2s orientation + open information gap?
+  M2 Escalating absurdity (0–20): Snowballs via 'but/therefore' causality with funny logic, viewer-centric stakes, & concrete numbers/prices.
+  M3 Mid-video punchlines (0–15): Zero dead space; >=1–2 visualizable situational jokes or character reactions mid-runtime + setups planted.
+  M4 Climax / reality snap (0–12): Pays off setups with a sharp final punchline; high-energy humor retellable in 1 sentence (Social Currency).""",
     },
     "fantasi": {
         "label": "World-Rule Fantasy (Bloxyku)",
@@ -145,10 +154,10 @@ MANUAL LAYER [komedi-pov] (55 pts) — score by reading the script:
         "dur_label": "55–150s",
         "rubrik": """
 MANUAL LAYER [fantasi] (55 pts) — score by reading the script:
-  M1 World-rule hook (0–8): Is the 'In this world...' concept crystal clear within 1–2 opening lines?
-  M2 Emotional/romance stakes (0–20): Does the world rule immediately threaten, humiliate, or test the lead?
-  M3 Mid-story complication (0–15): Hidden status, betrayal, or clash of interests mid-script.
-  M4 Cliffhanger / POV shift (0–12): Sharp ending hook or opening for an alternate character POV part.""",
+  M1 World-rule hook (0–8): 'In this world...' clear in 1–2 lines with 0–2s orientation (where/who/vibe/focus) + open information gap?
+  M2 Emotional/romance stakes (0–20): World rule immediately threatens/tests the lead; beats escalate via 'but/therefore' causality.
+  M3 Mid-story complication (0–15): Zero dead space; hidden status, betrayal, or clash of interests + Chekhov's Gun setups planted.
+  M4 Cliffhanger / POV shift (0–12): Pays off setups into a sharp twist/POV hook; high-energy surprise retellable in 1 sentence (Social Currency).""",
     },
     "drama": {
         "label": "Family & Relationship Drama (Random Animasi, Tekotok)",
@@ -161,10 +170,10 @@ MANUAL LAYER [fantasi] (55 pts) — score by reading the script:
         "dur_label": "90–420s",
         "rubrik": """
 MANUAL LAYER [drama] (55 pts) — score by reading the script:
-  M1 Heated conflict hook (0–8): Immediately clear who is wronged, betrayed, or treated unfairly?
-  M2 Empathy & stakes (0–20): Viewer instantly roots for the lead and despises the antagonist.
-  M3 Mid-story confrontation (0–15): Secrets exposed, receipts dropped, or emotional turning point.
-  M4 Karma / serialized cliffhanger (0–12): Satisfying payback or sharp hook for the next episode.""",
+  M1 Heated conflict hook (0–8): Instant 0–2s orientation on who is wronged/betrayed + open information gap?
+  M2 Empathy & stakes (0–20): Viewer-centric stakes; beats escalate via 'but/therefore' conflict (no flat 'and then').
+  M3 Mid-story confrontation (0–15): Zero dead space; secrets exposed, receipts dropped, or Chekhov's Gun proof revealed.
+  M4 Karma / serialized cliffhanger (0–12): Pays off setups with high-energy payback/shock retellable in 1 sentence (Social Currency).""",
     },
     "sketsa": {
         "label": "Fast Sketch & Regional Comedy (Mantoon, Anw Cartoon, short Tahilalats)",
@@ -177,10 +186,10 @@ MANUAL LAYER [drama] (55 pts) — score by reading the script:
         "dur_label": "15–45s",
         "rubrik": """
 MANUAL LAYER [sketsa] (55 pts) — score by reading the script:
-  M1 Instant 0–2s hook (0–8): Visual/dialogue premise lands immediately with zero exposition?
-  M2 Zero dead air (0–20): Every line pushes toward the gag; zero filler sentences.
-  M3 Punchy dialogue / local flavor (0–15): Snappy banter or regional dialect that bonds a niche community.
-  M4 Tag-a-friend finale (0–12): Final punchline makes viewers tag friends or drop comments immediately.""",
+  M1 Instant 0–2s hook (0–8): Familiar setup + pattern break, instant 0–2s orientation (where/who/vibe/focus) with zero exposition?
+  M2 Zero dead air (0–20): Every beat adds new info & pushes toward the gag via 'but/therefore' turns; zero filler.
+  M3 Punchy dialogue / local flavor (0–15): Visualizable snappy banter or regional dialect + setups for the final callback.
+  M4 Tag-a-friend finale (0–12): Pays off setups with high-energy humor retellable in 1 sentence (Social Currency) that sparks tags.""",
     },
 }
 
@@ -339,6 +348,12 @@ def score(lines, dur, part, caption, genre="komedi-horor", cek_visual=True):
             flags.append("Caption opens with 'Part/Episode'. Open with a question or hook instead.")
         if "?" not in caption and genre not in ("sketsa", "drama"):
             flags.append("Caption has no question to spark comments.")
+    and_then_cnt = sum(1 for l in lines if AND_THEN.search(l["text"]))
+    if and_then_cnt >= 2:
+        flags.append(
+            f"Advisory: {and_then_cnt} beats open with flat 'and then' connectors (terus/lalu/kemudian). "
+            "Prefer 'but / therefore' causality (conflict or consequence)."
+        )
     pts["penalti"] = pen
 
     auto = max(0, sum(pts.values()))
@@ -411,6 +426,7 @@ def main():
     print("Flags:")
     [print("  -", f) for f in flags] or print("  (none)")
     print(GENRES[selected]["rubrik"])
+    print(PSYCHOLOGY_CHECKLIST)
 
 
 if __name__ == "__main__":

@@ -56,6 +56,25 @@
 - **Aturan evaluasi:** Jangan vonis video mentok sebelum **24–48 jam**. Video dengan **full watch ≥25%** terbukti tetap bisa tembus **18K** di Gelombang 2 meski sempat nol 3 jam dan komen baru 6.
 - **Kebersihan kolom komen:** Cukup **1 pinned comment** (pin via HP) berisi pertanyaan 1-ketikan (A/B/C); jangan numpuk komen sendiri dan hindari *engagement bait* eksplisit (*"100 komen..."*).
 
+## Prinsip Psikologi Storytelling Viral (Tuan Le, 29 Nov 2026)
+
+Sumber: https://x.com/tuanle/status/2127094045239566601 (*"A Masterclass On The Psychology Behind Addictive Storytelling"*, Tuan Le / `@shortscut`, 4B+ views). Intinya: retensi viral jauh lebih ditentukan oleh cara cerita bekerja di otak penonton dibanding kemewahan sinematik (studi kasus restoran Jepang: 200–300 views ala Food Network melonjak ke 1,8M & 2M views hanya dengan mengganti format cerita).
+
+Pemetaan 5 tahap Tuan Le ke rubrik manual (`M1–M4`) dan alur Creative Muse:
+- **1. Stop + 2. Stay → `M1` (0–8):**
+  - *Format Steal* (*Mere Exposure Effect*) + *Break the Pattern* (*Predictive Processing*): pakai setup familiar, lalu pecahkan prediksi penonton.
+  - *Information Gap Theory* + *Orientation* 0–2 dtk: buka satu pertanyaan dan tahan jawabannya sampai akhir, sambil menjawab instan 4 hal (*di mana, siapa, vibe apa, fokus ke mana*) + *Authority Shortcut*.
+- **2. Stay + 3. Feel → `M2` (0–20):**
+  - Tahan *information gap* jangan bocor terlalu cepat.
+  - *Narrative Transportation* & *Neural Coupling*: pakai bahasa yang lolos *close-your-eyes test* (langsung kebayang visualnya) dan relevan dengan hidup penonton (*Means-End Chain*).
+  - Hubungkan tiap beat memakai **"Tapi / Karena Itu"** (konflik/sebab-akibat), bukan kronologi datar *"lalu / terus"*.
+- **3. Feel + 4. Finish → `M3` (0–15):**
+  - Nol *dead space* (setiap beat/frame wajib membawa informasi baru; potong yang tidak menambah info).
+  - Pasang detail *Chekhov's Gun* untuk dibayar lunas di akhir dan jaga naik-turun busur emosi (*emotional arc*).
+- **4. Finish + 5. Send → `M4` (0–12):**
+  - Bayar lunas semua setup (*Chekhov's Gun*).
+  - *Social Currency* (Jonah Berger): picu emosi energi tinggi (humor/kejutan) dan pastikan cerita lolos tes **bisa diceritain ulang ke teman dalam 1 kalimat** (*"apa yang pembagi video katakan tentang dirinya saat nge-share ini?"*).
+
 ## Kalibrasi skor (v2: + cek teks hook visual, multi-genre)
 | Naskah | Genre | Otomatis | Manual | Total | Views |
 |---|---|---:|---:|---:|---|

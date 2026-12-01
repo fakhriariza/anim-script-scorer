@@ -18,8 +18,8 @@ In short-form animation, most underperforming videos don't fail because of 3D/2D
 
 Run your `.txt` script once and get:
 1. **Per-genre compatibility ranking (`--genre auto`, default):** instantly see whether your script fits best as `komedi-horor`, `horor`, `komedi-pov`, `fantasi`, `drama`, or `sketsa`.
-2. **Automated 45-point structural audit:** detects weak openings, missing concrete numbers/anchors in the first 8 seconds, dead gaps >5s, runtime mismatches, missing frame `0:00` hook text, early spoilers, and caption mistakes.
-3. **Genre-tailored 55-point manual rubric (`M1–M4`):** actionable review criteria for hooks, stakes, mid-video payoffs, and shareable endings.
+2. **Automated 45-point structural audit:** detects weak openings, missing concrete numbers/anchors in the first 8 seconds, dead gaps >5s, flat `"and then"` beat connectors, runtime mismatches, missing frame `0:00` hook text, early spoilers, and caption mistakes.
+3. **Genre-tailored 55-point manual rubric (`M1–M4`) + 5-step psychology check (`Stop → Stay → Feel → Finish → Send`):** actionable review criteria covering `0–2s` orientation, information gap discipline, `"but/therefore"` causal flow, *Chekhov's Gun* payoffs, and 1-sentence *Social Currency* shareability.
 
 ---
 
@@ -140,8 +140,8 @@ Then prompt naturally:
 ### 3. Creative Muse Mode (Brainstorm, Draft & Auto-Score)
 
 When installed in Claude, Antigravity, or Muse by Meta, the skill doubles as an **evidence-backed writing partner**:
-* **Premise Generator:** Pitches 3–5 original ideas tailored to your chosen setting/genre using concrete numbers, rules, and local anchors proven in the 1,185-video dataset.
-* **Draft + Self-Score Loop:** Writes a full timestamped beat-by-beat script (including frame `0:00` visual overlay, `<= 1.2s` end-card spec, caption, and 1 pinned comment), then immediately runs `scripts/skor_naskah.py` + `M1–M4` and iterates until the script hits **`>= 80/100`**.
+* **Premise Generator:** Pitches 3–5 original ideas tailored to your chosen setting/genre using concrete numbers, rules, familiar setup + pattern breaks, and 1-sentence *Social Currency* hooks proven in the 1,185-video dataset.
+* **Draft + Self-Score Loop:** Writes a full timestamped beat-by-beat script (including frame `0:00` visual overlay, `0–2s` instant orientation, visualizable phrasing, `"but/therefore"` causal beats, *Chekhov's Gun* payoffs, `<= 1.2s` end-card spec, caption, and 1 pinned comment), then immediately runs `scripts/skor_naskah.py` + `M1–M4` and iterates until the script hits **`>= 80/100`**.
 * **Hook & Twist Doctor:** Rewrites weak 0–5s openings, mid-video punchlines, and endings on demand.
 
 ---
