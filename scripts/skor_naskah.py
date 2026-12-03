@@ -31,9 +31,15 @@ NUM = re.compile(
     re.I,
 )
 ODD = re.compile(
-    r"(jangan|pantangan|nggak boleh|tidak boleh|aturan|wajib|tiba-tiba|ternyata|kok|aneh|hilang|ilang|ludes|"
+    r"(jangan|pantangan|nggak boleh|tidak boleh|aturan|wajib|tiba-tiba|ternyata|kok|hilang|ilang|ludes|"
     r"atas nama|nggak ada|tidak ada|sendiri|kosong|kuburan|makam|nangis|ketok|ngetuk|bisik|setan|hantu|"
     r"kunti|pocong|tuyul|bukan orang|siapa|angker|kesurupan)",
+    re.I,
+)
+GENERIC_ODD = re.compile(r"\b(kejadian aneh|hal aneh|sesuatu yang aneh|aneh-aneh|misteri)\b", re.I)
+ENUM_OPEN = re.compile(r"^\s*(pertama|kedua|ketiga|keempat|kelima|nomor\s*[1-5]|satu,|dua,|tiga,)\b", re.I)
+VISUAL_ACTION_RX = re.compile(
+    r"(close[- ]?up|closeup|aksi|action|gerak|kaget|banting|kedip|muncul|nunjuk|lari|teriak|jatuh|pecah|nyala|mati)",
     re.I,
 )
 LOCAL = re.compile(
@@ -91,6 +97,17 @@ PSYCHOLOGY CHECK (Stop -> Stay -> Feel -> Finish -> Send):
   3. Feel:   Close-your-eyes test (visualizable words) + about viewer's world?
   4. Finish: Every beat adds new info, connects via 'but/therefore', & pays off setups (Chekhov's Gun)?
   5. Send:   Retellable to a friend in 1 sentence + triggers high-energy emotion (humor/shock)?"""
+
+ANTI_BIAS_RULES = """
+ANTI-BIAS MANUAL AUDIT RULES (Mandatory before scoring M1–M4):
+  1. Blind critic pass: Never trust the author to self-score M1–M4 cleanly. Audit cold as a bored FYP viewer ready to swipe at 0:01.
+  2. Zero-based evidence: Start every M1–M4 from 0 and cite exact seconds/quotes for each awarded point.
+  3. M1 Kill Switches:
+     - Static wide/sitting frame or slow narrator exposition at 0:00 -> CAP M1 <= 3/8.
+     - Vague promise ('kejadian aneh' / 'serem banget') without concrete anomaly/conflict in 0–5s -> CAP M1 <= 4/8.
+  4. Pre-mortem: Write 2 concrete reasons this video could flop <500 views BEFORE summing Total.
+  5. Anchor 0–5s side-by-side against kac_seblak.txt (10.6M), p1_bon.txt (18K), and ep04_warkop.txt (126 views, 0:01 drop).
+  6. Token budget: max 1 blind audit per script (+1 only after a structural rewrite), cheap model, <=350-word answer. >=70 = produce; don't chase 80."""
 
 GENRES = {
     "komedi-horor": {
@@ -262,8 +279,20 @@ def score(lines, dur, part, caption, genre="komedi-horor", cek_visual=True):
 
     # A. Hook 0–5s (auto 0–12)
     a = 0
-    if cfg["hook_rx"].search(h3):
+    if GENERIC_ODD.search(first) and not cfg["hook_rx"].search(first):
+        a += 2
+        flags.append(
+            "Tell-don't-show generic hook ('kejadian aneh'/'hal aneh') in line 1: "
+            "show the exact concrete bizarre event/object immediately instead of summarizing it."
+        )
+    elif cfg["hook_rx"].search(h3):
         a += 6
+    elif GENERIC_ODD.search(h3):
+        a += 2
+        flags.append(
+            "Tell-don't-show generic hook ('kejadian aneh'/'hal aneh') in 0–5s: "
+            "show the exact concrete bizarre event/object immediately instead of summarizing it."
+        )
     else:
         flags.append(cfg["hook_hint"])
     if NUM.search(h3) or LOCAL.search(h3):
@@ -330,6 +359,45 @@ def score(lines, dur, part, caption, genre="komedi-horor", cek_visual=True):
                 "Missing frame 0:00 on-screen hook text (`[VISUAL teks hook: ...]`). A/B test: skipping it caused 50% drop at 0:01; "
                 "adding it doubled AWT and held ~70–75% at 0:03. Do not animate from scale(0)."
             )
+        else:
+            has_action = any(
+                v["t"] <= 0.5 and VISUAL_ACTION_RX.search(v["text"]) for v in visuals
+            )
+            if not has_action:
+                flags.append(
+                    "Advisory: 0:00 visual tag only specifies hook text, not frame 0:00 visual action. "
+                    "Never open on a static wide sitting shot — specify a close-up action/shock frame."
+                )
+
+    speech_lines = [l for l in lines if l["words"] > 0]
+    early_beats = [l for l in speech_lines if l["t"] < 5.0]
+    first_words = speech_lines[0]["words"] if speech_lines else 0
+    if len(early_beats) <= 1 or first_words >= 14:
+        pen -= 4
+        flags.append(
+            f"Slow 0–5s pacing (only {len(early_beats)} beat / {first_words} words in line 1). "
+            "Real A/B proof (Ep 4): a single 18-word / 6.5s opening beat caused 65% drop at 0:01. "
+            "Break 0–5s into >=2–3 snappy beats (<12 words each) with immediate visual/dialogue action."
+        )
+
+    enum_cnt = sum(1 for l in speech_lines if l["t"] < 30.0 and ENUM_OPEN.search(l["text"]))
+    if enum_cnt >= 2:
+        pen -= 3
+        flags.append(
+            f"Listicle/enumeration narration in 0–30s ({enum_cnt}x Pertama/Kedua/Ketiga) delays character dialogue/conflict. "
+            "Open in medias res with dialogue/action instead of listing events."
+        )
+
+    avg_beat = dur / max(1, len(speech_lines))
+    if avg_beat > 4.2:
+        pen -= 2
+        flags.append(
+            f"Slow overall beat density (avg {avg_beat:.1f}s/beat; viral benchmark <=2.5s/beat). Cut camera/beats faster."
+        )
+    elif avg_beat > 3.5:
+        flags.append(
+            f"Advisory: avg {avg_beat:.1f}s/beat is slightly slow (viral benchmark <=2.5s/beat)."
+        )
     if cfg["mystery"]:
         early = window(lines, 0, dur * 0.25)
         if part == 1 and SPOIL.search(early):
@@ -427,6 +495,7 @@ def main():
     [print("  -", f) for f in flags] or print("  (none)")
     print(GENRES[selected]["rubrik"])
     print(PSYCHOLOGY_CHECKLIST)
+    print(ANTI_BIAS_RULES)
 
 
 if __name__ == "__main__":

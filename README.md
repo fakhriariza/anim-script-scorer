@@ -18,8 +18,8 @@ In short-form animation, most underperforming videos don't fail because of 3D/2D
 
 Run your `.txt` script once and get:
 1. **Per-genre compatibility ranking (`--genre auto`, default):** instantly see whether your script fits best as `komedi-horor`, `horor`, `komedi-pov`, `fantasi`, `drama`, or `sketsa`.
-2. **Automated 45-point structural audit:** detects weak openings, missing concrete numbers/anchors in the first 8 seconds, dead gaps >5s, flat `"and then"` beat connectors, runtime mismatches, missing frame `0:00` hook text, early spoilers, and caption mistakes.
-3. **Genre-tailored 55-point manual rubric (`M1–M4`) + 5-step psychology check (`Stop → Stay → Feel → Finish → Send`):** actionable review criteria covering `0–2s` orientation, information gap discipline, `"but/therefore"` causal flow, *Chekhov's Gun* payoffs, and 1-sentence *Social Currency* shareability.
+2. **Automated 45-point structural audit (`v3`):** detects weak openings, bloated `0–5s` openers (`<=1` beat or `>=14` words in line 1), tell-don't-show generic hooks (*"kejadian aneh"*), listicle narration (`Pertama/Kedua/Ketiga`), slow overall beat density (`>4.2s/beat`), missing concrete numbers/anchors in the first 8 seconds, dead gaps >5s, runtime mismatches, missing frame `0:00` hook text/visual action, early spoilers, and caption mistakes.
+3. **Genre-tailored 55-point manual rubric (`M1–M4`) + Anti-Bias Protocol:** actionable review criteria covering `0–2s` orientation, information gap discipline, `"but/therefore"` causal flow, *Chekhov's Gun* payoffs, 1-sentence *Social Currency* shareability, blind subagent critic separation, zero-based evidence scoring, hard `M1` kill switches, and mandatory 2-risk pre-mortems.
 
 ---
 
@@ -110,9 +110,11 @@ MANUAL LAYER [komedi-pov] (55 pts) — score by reading the script:
 *(Pass `--no-visual` when scoring raw ASR transcripts without overlay metadata, or `--json` for machine-readable output.)*
 
 **Score Tiers (Auto 45 + Manual 55 = 100 pts):**
-* **`>= 80`:** Ready for voiceover & animation production.
-* **`65 – 79`:** Solid premise — tighten seconds 0–5, frame-0 hook text, or caption before animating.
+* **`>= 70`:** Ready for voiceover & animation production.
+* **`65 – 69`:** Solid premise — tighten seconds 0–5, frame-0 hook text, or caption, then produce.
 * **`< 65`:** Rework structure or premise before spending production hours.
+
+*Score is a traffic light, not a target: blind critics vary ±3–4 points, so max 1 blind audit per script (+1 after a structural rewrite).*
 
 ---
 
@@ -132,7 +134,7 @@ git clone https://github.com/fakhriariza/anim-script-scorer.git ~/.gemini/antigr
 
 Then prompt naturally:
 > *"Score this animation script and tell me which genre fits best: [paste script]"*
-> *"Act as my muse — pitch 5 horror-comedy premises set in a night market, then draft the best one and score it >= 80."*
+> *"Act as my muse — pitch 5 horror-comedy premises set in a night market, then draft the best one and score it."*
 > *"Give me 3 stronger 0–5s hooks and a better twist for this draft: [paste script]"*
 
 ---

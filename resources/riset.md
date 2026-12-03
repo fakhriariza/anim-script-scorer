@@ -75,17 +75,19 @@ Pemetaan 5 tahap Tuan Le ke rubrik manual (`M1–M4`) dan alur Creative Muse:
   - Bayar lunas semua setup (*Chekhov's Gun*).
   - *Social Currency* (Jonah Berger): picu emosi energi tinggi (humor/kejutan) dan pastikan cerita lolos tes **bisa diceritain ulang ke teman dalam 1 kalimat** (*"apa yang pembagi video katakan tentang dirinya saat nge-share ini?"*).
 
-## Kalibrasi skor (v2: + cek teks hook visual, multi-genre)
+## Kalibrasi skor (v3: + penalti pace 0–5 dtk, listicle, tell-don't-show, & anti-bias M1)
 | Naskah | Genre | Otomatis | Manual | Total | Views |
 |---|---|---:|---:|---:|---|
 | Kacaurus seblak ke gang kuburan | `komedi-horor` | 38 (`--no-visual`) | 49 | 87 | 10,6 juta |
 | DAS bon gorengan P1 | `komedi-horor` | 35 (tanpa teks hook 0:00, -3) | 41 (M4 11→6: ending pasti setan) | 76 | 18.000 (27 jam, ≈26× median akun), drop 0:01 |
-| DAS bon gorengan P2 | `komedi-horor` | 30 (ada teks hook 0:00) | 39 | 69 | 2.164 (7 jam, 83,7% profil, AWT 43,7s), update 48 jam |
-| DAS Lastri minta pulang | `horor` | 19 | 29 | 48 | 675 |
+| DAS bon gorengan P2 | `komedi-horor` | 33 (ada teks hook 0:00, CTA -2) | 39 | 72 | 2.164 (7 jam, 83,7% profil, AWT 43,7s), update 48 jam |
+| DAS 4 kejadian aneh warkop (Ep 4) | `komedi-horor` | 25 (`-9`: 0–5s lambat -4, listicle -3, avg beat 4,8s -2, tell-don't-show 8/12) | 41 (`M1 3/8` kill switch, M2–M4 38/47) | 66 | 126 (4 jam), drop `0:01` ke ~35%, AWT 17,86s, full 11,8%, datar 0:15–1:20 |
+| DAS Lastri minta pulang | `horor` | 21 | 29 | 50 | 675 |
 | DAS kenalin geng | `komedi-pov` | 9 | 9 | 18 | 654 |
-Naskah kalibrasi ada di `resources/kalibrasi/` (`p2_bon.txt` sudah menyertakan `[VISUAL teks hook]`).
+Naskah kalibrasi ada di `resources/kalibrasi/` (`p2_bon.txt` sudah menyertakan `[VISUAL teks hook]`, `ep04_warkop.txt` adalah kasus riil kegagalan `0:00–0:03`).
 
 ## Log kalibrasi
 - `2026-11-30` | Ep 3 Part 1 (Bon Gorengan) | 76 v2 (35+41) / 84 v1 | 18.000 (27 jam, masih jalan) | 98,3% FYP, AWT 23,67s, full watch 25,3%, 454 like, 6 komen, 29 share, 20 save, 17 follower. Mati di 17h–19h (4,3K), bangkit di 20h (pas Part 2 naik) ke puncak 5,7K/jam (24h–25h). Drop terbesar di `0:01` (tanpa teks hook).
-- `2026-11-30` | Ep 3 Part 2 (Setan Nulis Nama Gue) | 69 (30+39) | 2.164 (7 jam, baru jalan) | 83,7% Personal Profile, 15,5% FYP, **AWT melonjak ke 43,68s (63,7% durasi!)**, 57 like, 3 komen, 0 share, 1 follower. Hook teks `0:00` sukses nahan awal, TAPI **`Most viewers stopped watching at 1:07`** (tepat di end card hitam 3,2 dtk) bikin full watch turun ke 12,8%.
+- `2026-11-30` | Ep 3 Part 2 (Setan Nulis Nama Gue) | 69 v2 (30+39) / 72 v3 (33+39) | 2.164 (7 jam, baru jalan) | 83,7% Personal Profile, 15,5% FYP, **AWT melonjak ke 43,68s (63,7% durasi!)**, 57 like, 3 komen, 0 share, 1 follower. Hook teks `0:00` sukses nahan awal, TAPI **`Most viewers stopped watching at 1:07`** (tepat di end card hitam 3,2 dtk) bikin full watch turun ke 12,8%.
+- `2026-12-02` | Ep 4 (4 Kejadian Aneh di Warkop) | `89` (pre-v3 bias!) -> **`66 v3`** (25+41) | 126 (4 jam, 58,8% FYP / 35,3% Profil / 4,4% DM) | `AWT 17,86s` / 80s, full watch `11,8%`, `11 likes (8,7%)`, `0` komen/share/save. **Bukti kurva retensi:** terjun bebas `100% -> ~35%` di `0:00–0:03` (`Most viewers stopped watching at 0:01`) karena frame 0 wide duduk diam 6,5 dtk + narasi listicle VO 25 dtk (*"Pertama.. Keempat"*), lalu **datar lurus di `~22%` dari `0:15` sampai `1:20`**, membuktikan isi/twist kuat (`M2–M4`) tapi gagal lolos gerbang `0:00–0:03`. Juga terdeteksi upload berulang *"es teh Rp3.000"* di profil yang berisiko menahan *initial FYP test pool*.
 *(tambahkan: tanggal | video | genre | skor | views 48 jam | catatan)*
